@@ -32,11 +32,11 @@ export function CouponApply({ totalPrice, onDiscount }: CouponApplyProps) {
         // Find the coupon by code
         const coupon = coupons.find(c => c.code === code.toUpperCase());
         if (coupon) {
-          const success = await applyCoupon(coupon.id);
+          const success = await applyCoupon(coupon.id, totalPrice);
           if (success) {
             setMessage({ type: 'success', text: 'Áp dụng mã giảm giá thành công!' });
             setCode('');
-            onDiscount?.(result.discount);
+            onDiscount?.(result.discountAmount);
           } else {
             setMessage({ type: 'error', text: 'Lỗi khi áp dụng mã giảm giá' });
           }

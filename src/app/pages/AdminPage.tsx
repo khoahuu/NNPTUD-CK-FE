@@ -12,15 +12,16 @@ import { CategorySection } from '../components/admin/CategorySection';
 import { UserSection } from '../components/admin/UserSection';
 import { OrderSection } from '../components/admin/OrderSection';
 import { AuthorSection } from '../components/admin/AuthorSection';
+import { CouponSection } from '../components/admin/CouponSection';
 import { NewsSection } from '../components/admin/NewsSection';
 import {
   BookOpen, Plus, Search, Edit, Trash2, ArrowLeft,
-  LayoutDashboard, Tag, Users, ShoppingBag, ChevronRight, PenLine, Newspaper,
+  LayoutDashboard, Tag, Users, ShoppingBag, ChevronRight, PenLine, Ticket, Newspaper,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '../components/ui/utils';
 
-type Section = 'books' | 'categories' | 'authors' | 'users' | 'orders' | 'news';
+type Section = 'books' | 'categories' | 'authors' | 'users' | 'orders' | 'coupons' | 'news';
 
 const NAV_ITEMS: { key: Section; label: string; icon: React.ElementType }[] = [
   { key: 'books', label: 'Sách', icon: BookOpen },

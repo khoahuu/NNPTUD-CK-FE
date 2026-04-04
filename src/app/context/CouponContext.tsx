@@ -4,15 +4,15 @@ import { api } from '../../lib/api';
 interface Coupon {
   id: string;
   code: string;
-  discountType: 'percentage' | 'fixed';
-  discountValue: number;
-  minOrderValue: number;
-  maxUses: number;
-  usedCount: number;
-  expiryDate: string;
-  isActive: boolean;
+  discount_type: 'percentage' | 'fixed';
+  discount_value: number;
+  min_purchase: number;
+  max_uses: number;
+  used_count: number;
+  expiry_date: string;
+  is_active: boolean;
   description?: string;
-  createdAt: string;
+  created_at: string;
 }
 
 interface AppliedCoupon {
@@ -28,10 +28,10 @@ interface CouponContextType {
   error: string | null;
   fetchCoupons: () => Promise<void>;
   getCouponById: (id: string) => Promise<Coupon | null>;
-  validateCoupon: (code: string, totalPrice: number) => Promise<{ valid: boolean; discount: number; message?: string }>;
-  applyCoupon: (couponId: string) => Promise<boolean>;
+  validateCoupon: (code: string, totalPrice: number) => Promise<{ valid: boolean; discountAmount: number; message?: string }>;
+  applyCoupon: (couponId: string, totalPrice: number) => Promise<boolean>;
   removeCoupon: () => void;
-  createCoupon: (data: Omit<Coupon, 'id' | 'createdAt' | 'usedCount'>) => Promise<boolean>;
+  createCoupon: (data: Omit<Coupon, 'id' | 'created_at' | 'used_count'>) => Promise<boolean>;
   updateCoupon: (id: string, data: Partial<Coupon>) => Promise<boolean>;
   deleteCoupon: (id: string) => Promise<boolean>;
 }
@@ -81,28 +81,28 @@ export function CouponProvider({ children }: { children: ReactNode }) {
   const validateCoupon = async (
     code: string,
     totalPrice: number
-  ): Promise<{ valid: boolean; discount: number; message?: string }> => {
+  ): Promise<{ valid: boolean; discountAmount: number; message?: string }> => {
     try {
       const res = await api.post<{
         success: boolean;
-        data: { valid: boolean; discount: number; message?: string };
+        data: { valid: boolean; discountAmount: number; message?: string };
       }>(`/coupons/validate/${code}`, { totalPrice });
       return res.data;
     } catch (err) {
       return {
         valid: false,
-        discount: 0,
+        discountAmount: 0,
         message: err instanceof Error ? err.message : 'Mã giảm giá không hợp lệ',
       };
     }
   };
 
-  const applyCoupon = async (couponId: string): Promise<boolean> => {
+  const applyCoupon = async (couponId: string, totalPrice: number): Promise<boolean> => {
     try {
       const res = await api.post<{
         success: boolean;
         data: { couponId: string; code: string; discountAmount: number };
-      }>('/coupons/apply', { couponId });
+      }>('/coupons/apply', { couponId, totalPrice });
 
       const applied: AppliedCoupon = {
         id: res.data.couponId,
@@ -123,7 +123,7 @@ export function CouponProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('applied_coupon');
   };
 
-  const createCoupon = async (data: Omit<Coupon, 'id' | 'createdAt' | 'usedCount'>): Promise<boolean> => {
+  const createCoupon = async (data: Omit<Coupon, 'id' | 'created_at' | 'used_count'>): Promise<boolean> => {
     try {
       setError(null);
       await api.post('/coupons', data);

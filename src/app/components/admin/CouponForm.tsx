@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useCoupon } from '../context/CouponContext';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Alert, AlertDescription } from './ui/alert';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Textarea } from './ui/textarea';
+import { useCoupon } from '../../context/CouponContext';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Alert, AlertDescription } from '../ui/alert';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Textarea } from '../ui/textarea';
 import { AlertCircle, Check } from 'lucide-react';
 
 interface CouponFormProps {
@@ -17,12 +17,12 @@ interface CouponFormProps {
 
 interface FormData {
   code: string;
-  discountType: 'percentage' | 'fixed';
-  discountValue: number;
-  minOrderValue: number;
-  maxUses: number;
-  expiryDate: string;
-  isActive: boolean;
+  discount_type: 'percentage' | 'fixed';
+  discount_value: number;
+  min_purchase: number;
+  max_uses: number;
+  expiry_date: string;
+  is_active: boolean;
   description: string;
 }
 
@@ -32,12 +32,12 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [formData, setFormData] = useState<FormData>({
     code: '',
-    discountType: 'percentage',
-    discountValue: 0,
-    minOrderValue: 0,
-    maxUses: 100,
-    expiryDate: '',
-    isActive: true,
+    discount_type: 'percentage',
+    discount_value: 0,
+    min_purchase: 0,
+    max_uses: 100,
+    expiry_date: '',
+    is_active: true,
     description: '',
   });
 
@@ -54,12 +54,12 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
       if (coupon) {
         setFormData({
           code: coupon.code,
-          discountType: coupon.discountType,
-          discountValue: coupon.discountValue,
-          minOrderValue: coupon.minOrderValue,
-          maxUses: coupon.maxUses,
-          expiryDate: coupon.expiryDate.split('T')[0],
-          isActive: coupon.isActive,
+          discount_type: coupon.discount_type,
+          discount_value: coupon.discount_value,
+          min_purchase: coupon.min_purchase,
+          max_uses: coupon.max_uses,
+          expiry_date: coupon.expiry_date.split('T')[0],
+          is_active: coupon.is_active,
           description: coupon.description || '',
         });
       }
@@ -76,11 +76,11 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
       setMessage({ type: 'error', text: 'Vui lòng nhập mã giảm giá' });
       return;
     }
-    if (formData.discountValue <= 0) {
+    if (formData.discount_value <= 0) {
       setMessage({ type: 'error', text: 'Giá trị giảm phải lớn hơn 0' });
       return;
     }
-    if (!formData.expiryDate) {
+    if (!formData.expiry_date) {
       setMessage({ type: 'error', text: 'Vui lòng chọn ngày hết hạn' });
       return;
     }
@@ -91,10 +91,11 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
     try {
       const data = {
         ...formData,
-        expiryDate: new Date(formData.expiryDate).toISOString(),
-        discountValue: Number(formData.discountValue),
-        minOrderValue: Number(formData.minOrderValue),
-        maxUses: Number(formData.maxUses),
+        expiry_date: new Date(formData.expiry_date).toISOString(),
+        discount_value: Number(formData.discount_value),
+        min_purchase: Number(formData.min_purchase),
+        max_uses: Number(formData.max_uses),
+        is_active: Boolean(formData.is_active),
       };
 
       let success;
@@ -109,12 +110,12 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
         if (!couponId) {
           setFormData({
             code: '',
-            discountType: 'percentage',
-            discountValue: 0,
-            minOrderValue: 0,
-            maxUses: 100,
-            expiryDate: '',
-            isActive: true,
+            discount_type: 'percentage',
+            discount_value: 0,
+            min_purchase: 0,
+            max_uses: 100,
+            expiry_date: '',
+            is_active: true,
             description: '',
           });
         }
@@ -167,11 +168,11 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
           {/* Loại giảm */}
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="discountType">Loại giảm *</Label>
-              <Select value={formData.discountType} onValueChange={(value: any) =>
-                setFormData({ ...formData, discountType: value })
+              <Label htmlFor="discount_type">Loại giảm *</Label>
+              <Select value={formData.discount_type} onValueChange={(value: any) =>
+                setFormData({ ...formData, discount_type: value })
               }>
-                <SelectTrigger id="discountType">
+                <SelectTrigger id="discount_type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -182,13 +183,13 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="discountValue">Giá trị giảm *</Label>
+              <Label htmlFor="discount_value">Giá trị giảm *</Label>
               <Input
-                id="discountValue"
+                id="discount_value"
                 type="number"
                 placeholder="VD: 10 hoặc 100000"
-                value={formData.discountValue || ''}
-                onChange={(e) => setFormData({ ...formData, discountValue: Number(e.target.value) })}
+                value={formData.discount_value || ''}
+                onChange={(e) => setFormData({ ...formData, discount_value: Number(e.target.value) })}
                 disabled={loading}
               />
             </div>
@@ -197,25 +198,25 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
           {/* Giá trị tối thiểu và số lần sử dụng */}
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="minOrderValue">Giá trị đơn tối thiểu (đ)</Label>
+              <Label htmlFor="min_purchase">Giá trị đơn tối thiểu (đ)</Label>
               <Input
-                id="minOrderValue"
+                id="min_purchase"
                 type="number"
                 placeholder="VD: 500000"
-                value={formData.minOrderValue || ''}
-                onChange={(e) => setFormData({ ...formData, minOrderValue: Number(e.target.value) })}
+                value={formData.min_purchase || ''}
+                onChange={(e) => setFormData({ ...formData, min_purchase: Number(e.target.value) })}
                 disabled={loading}
               />
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="maxUses">Số lần sử dụng tối đa</Label>
+              <Label htmlFor="max_uses">Số lần sử dụng tối đa</Label>
               <Input
-                id="maxUses"
+                id="max_uses"
                 type="number"
                 placeholder="VD: 100"
-                value={formData.maxUses}
-                onChange={(e) => setFormData({ ...formData, maxUses: Number(e.target.value) })}
+                value={formData.max_uses}
+                onChange={(e) => setFormData({ ...formData, max_uses: Number(e.target.value) })}
                 disabled={loading}
               />
             </div>
@@ -223,12 +224,12 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
 
           {/* Ngày hết hạn */}
           <div className="grid gap-2">
-            <Label htmlFor="expiryDate">Ngày hết hạn *</Label>
+            <Label htmlFor="expiry_date">Ngày hết hạn *</Label>
             <Input
-              id="expiryDate"
+              id="expiry_date"
               type="date"
-              value={formData.expiryDate}
-              onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
+              value={formData.expiry_date}
+              onChange={(e) => setFormData({ ...formData, expiry_date: e.target.value })}
               disabled={loading}
             />
           </div>
@@ -250,13 +251,14 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
           <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
             <input
               type="checkbox"
-              id="isActive"
-              checked={formData.isActive}
-              onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+              id="is_active"
+              title="Active status"
+              checked={formData.is_active}
+              onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
               disabled={loading}
               className="w-4 h-4 rounded border-gray-300"
             />
-            <Label htmlFor="isActive" className="cursor-pointer">
+            <Label htmlFor="is_active" className="cursor-pointer">
               Mã giảm giá đang hoạt động
             </Label>
           </div>

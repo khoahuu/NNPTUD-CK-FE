@@ -93,26 +93,26 @@ export function CouponSection() {
                     <TableRow key={coupon.id}>
                       <TableCell className="font-semibold">{coupon.code}</TableCell>
                       <TableCell>
-                        {coupon.discountType === 'percentage' ? 'Phần trăm' : 'Số tiền'}
+                        {coupon.discount_type === 'percentage' ? 'Phần trăm' : 'Số tiền'}
                       </TableCell>
                       <TableCell>
-                        {coupon.discountType === 'percentage'
-                          ? `${coupon.discountValue}%`
-                          : `${coupon.discountValue.toLocaleString('vi-VN')}đ`}
+                        {coupon.discount_type === 'percentage'
+                          ? `${coupon.discount_value}%`
+                          : `${coupon.discount_value.toLocaleString('vi-VN')}đ`}
                       </TableCell>
                       <TableCell>
-                        {coupon.minOrderValue > 0
-                          ? `${coupon.minOrderValue.toLocaleString('vi-VN')}đ`
+                        {coupon.min_purchase > 0
+                          ? `${coupon.min_purchase.toLocaleString('vi-VN')}đ`
                           : 'Không'}
                       </TableCell>
                       <TableCell>
-                        {coupon.usedCount}/{coupon.maxUses}
+                        {coupon.used_count}/{coupon.max_uses}
                       </TableCell>
                       <TableCell>
-                        {new Date(coupon.expiryDate).toLocaleDateString('vi-VN')}
+                        {new Date(coupon.expiry_date).toLocaleDateString('vi-VN')}
                       </TableCell>
                       <TableCell>
-                        {coupon.isActive ? (
+                        {coupon.is_active ? (
                           <Badge className="bg-green-100 text-green-800 flex items-center gap-1 w-fit">
                             <CheckCircle2 className="size-3" />
                             Hoạt động

@@ -22,8 +22,8 @@ export function CouponsPage() {
   useEffect(() => {
     const filtered = coupons.filter((coupon) =>
       coupon.code.toLowerCase().includes(searchCode.toLowerCase()) &&
-      coupon.isActive &&
-      new Date(coupon.expiryDate) > new Date()
+      coupon.is_active &&
+      new Date(coupon.expiry_date) > new Date()
     );
     setFilteredCoupons(filtered);
   }, [coupons, searchCode]);
@@ -34,7 +34,7 @@ export function CouponsPage() {
   };
 
   const isExpired = (expiryDate: string) => new Date(expiryDate) < new Date();
-  const canUse = (coupon: any) => coupon.isActive && !isExpired(coupon.expiryDate) && coupon.usedCount < coupon.maxUses;
+  const canUse = (coupon: any) => coupon.is_active && !isExpired(coupon.expiry_date) && coupon.used_count < coupon.max_uses;
 
   if (loading) {
     return (
@@ -97,7 +97,7 @@ export function CouponsPage() {
                       </div>
                       {isAvailable ? (
                         <Badge className="bg-green-100 text-green-800">Có sẵn</Badge>
-                      ) : isExpired(coupon.expiryDate) ? (
+                      ) : isExpired(coupon.expiry_date) ? (
                         <Badge variant="outline" className="text-red-600">Hết hạn</Badge>
                       ) : (
                         <Badge variant="outline">Hết lượt</Badge>
@@ -112,19 +112,19 @@ export function CouponsPage() {
                       <div>
                         <p className="text-sm text-gray-600">Giảm</p>
                         <p className="text-lg font-bold text-blue-600">
-                          {coupon.discountType === 'percentage'
-                            ? `${coupon.discountValue}%`
-                            : `${coupon.discountValue.toLocaleString('vi-VN')}đ`}
+                          {coupon.discount_type === 'percentage'
+                            ? `${coupon.discount_value}%`
+                            : `${coupon.discount_value.toLocaleString('vi-VN')}đ`}
                         </p>
                       </div>
                     </div>
 
                     {/* Min Order Value */}
-                    {coupon.minOrderValue > 0 && (
+                    {coupon.min_purchase > 0 && (
                       <div className="flex items-center gap-3 text-sm">
                         <DollarSign className="size-4 text-gray-600" />
                         <span className="text-gray-600">
-                          Đơn hàng tối thiểu: <span className="font-semibold">{coupon.minOrderValue.toLocaleString('vi-VN')}đ</span>
+                          Đơn hàng tối thiểu: <span className="font-semibold">{coupon.min_purchase.toLocaleString('vi-VN')}đ</span>
                         </span>
                       </div>
                     )}
@@ -134,15 +134,15 @@ export function CouponsPage() {
                       <Calendar className="size-4 text-gray-600" />
                       <span className="text-gray-600">
                         Hết hạn:{' '}
-                        <span className={isExpired(coupon.expiryDate) ? 'text-red-600 font-semibold' : 'font-semibold'}>
-                          {new Date(coupon.expiryDate).toLocaleDateString('vi-VN')}
+                        <span className={isExpired(coupon.expiry_date) ? 'text-red-600 font-semibold' : 'font-semibold'}>
+                          {new Date(coupon.expiry_date).toLocaleDateString('vi-VN')}
                         </span>
                       </span>
                     </div>
 
                     {/* Usage Count */}
                     <div className="text-sm text-gray-600">
-                      Lượt sử dụng: {coupon.usedCount}/{coupon.maxUses}
+                      Lượt sử dụng: {coupon.used_count}/{coupon.max_uses}
                     </div>
 
                     {/* Copy Button */}

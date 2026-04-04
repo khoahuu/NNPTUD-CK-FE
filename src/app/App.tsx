@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { OrdersProvider } from './context/OrdersContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { CouponProvider } from './context/CouponContext';
 import { NewsProvider } from './context/NewsContext';
 import { StorePage } from './pages/StorePage';
 import { AdminPage } from './pages/AdminPage';
@@ -38,23 +39,26 @@ function App() {
               <NewsProvider>
                 <WishlistProvider>
                   <OrdersProvider>
-                    <Toaster position="top-center" richColors />
-                  <Routes>
-                    <Route path="/" element={<StorePage />} />
-                    <Route path="/book/:id" element={<BookDetailsPage />} />
-                    <Route path="/news/:id" element={<NewsDetailsPage />} />
-                    <Route path="/cart" element={<CartPage />} />
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
-                    <Route path="/profile" element={<ProfilePage />} />
-                    <Route path="/orders" element={<OrdersPage />} />
-                    <Route path="/wishlist" element={<WishlistPage />} />
-                    <Route path="/notifications" element={<NotificationsPage />} />
-                    <Route path="/admin" element={<AdminRoute />} />
-                  </Routes>
-                </OrdersProvider>
-              </WishlistProvider>
-            </NewsProvider>
+                    <CouponProvider>
+                      <Toaster position="top-center" richColors />
+                      <Routes>
+                        <Route path="/" element={<StorePage />} />
+                        <Route path="/book/:id" element={<BookDetailsPage />} />
+                        <Route path="/news/:id" element={<NewsDetailsPage />} />
+                        <Route path="/cart" element={<CartPage />} />
+                        <Route path="/coupons" element={<CouponsPage />} />
+                        <Route path="/login" element={<LoginPage />} />
+                        <Route path="/register" element={<RegisterPage />} />
+                        <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/orders" element={<OrdersPage />} />
+                        <Route path="/wishlist" element={<WishlistPage />} />
+                        <Route path="/notifications" element={<NotificationsPage />} />
+                        <Route path="/admin" element={<AdminRoute />} />
+                      </Routes>
+                    </CouponProvider>
+                  </OrdersProvider>
+                </WishlistProvider>
+              </NewsProvider>
             </BooksProvider>
           </NotificationProvider>
         </AuthProvider>
