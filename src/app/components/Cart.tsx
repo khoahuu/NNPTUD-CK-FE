@@ -11,12 +11,14 @@ interface CartProps {
   onUpdateQuantity: (bookId: string, quantity: number) => void;
   onRemoveItem: (bookId: string) => void;
   onCheckout: () => void;
+  discountAmount?: number;
+  couponCode?: string;
 }
 
-export function Cart({ isOpen, onClose, items, onUpdateQuantity, onRemoveItem, onCheckout }: CartProps) {
+export function Cart({ isOpen, onClose, items, onUpdateQuantity, onRemoveItem, onCheckout, discountAmount = 0, couponCode }: CartProps) {
   const subtotal = items.reduce((sum, item) => sum + item.book.price * item.quantity, 0);
   const shipping = subtotal > 0 ? 30000 : 0;
-  const total = subtotal + shipping;
+  const total = Math.max(0, subtotal + shipping - discountAmount);
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
@@ -97,6 +99,12 @@ export function Cart({ isOpen, onClose, items, onUpdateQuantity, onRemoveItem, o
                   <span className="text-gray-600">Phí vận chuyển:</span>
                   <span className="font-medium">{shipping.toLocaleString('vi-VN')}đ</span>
                 </div>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-sm text-green-600 font-medium">
+                    <span>{couponCode ? `Giảm (${couponCode}):` : 'Giảm giá:'}</span>
+                    <span>-{discountAmount.toLocaleString('vi-VN')}đ</span>
+                  </div>
+                )}
                 <Separator />
                 <div className="flex justify-between text-lg">
                   <span className="font-semibold">Tổng cộng:</span>

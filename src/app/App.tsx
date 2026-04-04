@@ -17,6 +17,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { OrdersPage } from './pages/OrdersPage';
 import { WishlistPage } from './pages/WishlistPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { CouponsPage } from './pages/CouponsPage';
 import { Toaster } from 'sonner';
 
 const GOOGLE_CLIENT_ID = ((import.meta as any).env.VITE_GOOGLE_CLIENT_ID as string) || '';

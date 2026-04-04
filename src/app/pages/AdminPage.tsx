@@ -29,6 +29,7 @@ const NAV_ITEMS: { key: Section; label: string; icon: React.ElementType }[] = [
   { key: 'news', label: 'Tin tức', icon: Newspaper },
   { key: 'users', label: 'Người dùng', icon: Users },
   { key: 'orders', label: 'Đơn hàng', icon: ShoppingBag },
+  { key: 'coupons', label: 'Mã giảm giá', icon: Ticket },
 ];
 
 export function AdminPage() {
@@ -177,6 +178,7 @@ export function AdminPage() {
           {section === 'news' && <NewsSection />}
           {section === 'users' && <UserSection />}
           {section === 'orders' && <OrderSection />}
+          {section === 'coupons' && <CouponSection />}
         </main>
       </div>
 
