@@ -126,11 +126,16 @@ export function CouponProvider({ children }: { children: ReactNode }) {
   const createCoupon = async (data: Omit<Coupon, 'id' | 'created_at' | 'used_count'>): Promise<boolean> => {
     try {
       setError(null);
-      await api.post('/coupons', data);
-      await fetchCoupons();
-      return true;
+      const result = await api.post<{ success: boolean }>('/coupons', data);
+      if (result.success) {
+        await fetchCoupons();
+        return true;
+      }
+      return false;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi tạo mã giảm giá');
+      const errorMsg = err instanceof Error ? err.message : 'Lỗi tạo mã giảm giá';
+      setError(errorMsg);
+      console.error('Create coupon error:', errorMsg);
       return false;
     }
   };
@@ -138,11 +143,16 @@ export function CouponProvider({ children }: { children: ReactNode }) {
   const updateCoupon = async (id: string, data: Partial<Coupon>): Promise<boolean> => {
     try {
       setError(null);
-      await api.patch(`/coupons/${id}`, data);
-      await fetchCoupons();
-      return true;
+      const result = await api.patch<{ success: boolean }>(`/coupons/${id}`, data);
+      if (result.success) {
+        await fetchCoupons();
+        return true;
+      }
+      return false;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi cập nhật mã giảm giá');
+      const errorMsg = err instanceof Error ? err.message : 'Lỗi cập nhật mã giảm giá';
+      setError(errorMsg);
+      console.error('Update coupon error:', errorMsg);
       return false;
     }
   };
@@ -150,11 +160,16 @@ export function CouponProvider({ children }: { children: ReactNode }) {
   const deleteCoupon = async (id: string): Promise<boolean> => {
     try {
       setError(null);
-      await api.delete(`/coupons/${id}`);
-      await fetchCoupons();
-      return true;
+      const result = await api.delete<{ success: boolean }>(`/coupons/${id}`);
+      if (result.success) {
+        await fetchCoupons();
+        return true;
+      }
+      return false;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi xóa mã giảm giá');
+      const errorMsg = err instanceof Error ? err.message : 'Lỗi xóa mã giảm giá';
+      setError(errorMsg);
+      console.error('Delete coupon error:', errorMsg);
       return false;
     }
   };

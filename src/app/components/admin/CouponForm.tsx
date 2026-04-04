@@ -27,13 +27,13 @@ interface FormData {
 }
 
 export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
-  const { getCouponById, createCoupon, updateCoupon } = useCoupon();
+  const { getCouponById, createCoupon, updateCoupon, error: contextError } = useCoupon();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [formData, setFormData] = useState<FormData>({
     code: '',
     discount_type: 'percentage',
-    discount_value: 0,
+    discount_value: 10,
     min_purchase: 0,
     max_uses: 100,
     expiry_date: '',
@@ -52,19 +52,30 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
     try {
       const coupon = await getCouponById(couponId);
       if (coupon) {
+        // Safely parse expiry_date - handle multiple formats
+        let expiryDateStr = '';
+        if (coupon.expiry_date) {
+          try {
+            const date = new Date(coupon.expiry_date);
+            expiryDateStr = date.toISOString().split('T')[0];
+          } catch {
+            expiryDateStr = coupon.expiry_date.split('T')[0] || '';
+          }
+        }
         setFormData({
           code: coupon.code,
           discount_type: coupon.discount_type,
           discount_value: coupon.discount_value,
           min_purchase: coupon.min_purchase,
           max_uses: coupon.max_uses,
-          expiry_date: coupon.expiry_date.split('T')[0],
+          expiry_date: expiryDateStr,
           is_active: coupon.is_active,
           description: coupon.description || '',
         });
       }
     } catch (err) {
-      setMessage({ type: 'error', text: 'Lỗi tải dữ liệu mã giảm giá' });
+      const errorMsg = err instanceof Error ? err.message : 'Lỗi tải dữ liệu mã giảm giá';
+      setMessage({ type: 'error', text: errorMsg });
     }
   };
 
@@ -89,12 +100,16 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
     setMessage(null);
 
     try {
+      // Parse date string (format YYYY-MM-DD) properly to avoid timezone issues
+      const [year, month, day] = formData.expiry_date.split('-').map(Number);
+      const expiryDate = new Date(year, month - 1, day, 0, 0, 0);
+      
       const data = {
         ...formData,
-        expiry_date: new Date(formData.expiry_date).toISOString(),
-        discount_value: Number(formData.discount_value),
-        min_purchase: Number(formData.min_purchase),
-        max_uses: Number(formData.max_uses),
+        expiry_date: expiryDate.toISOString(),
+        discount_value: Number(formData.discount_value) || 0,
+        min_purchase: Number(formData.min_purchase) || 0,
+        max_uses: Number(formData.max_uses) || 0,
         is_active: Boolean(formData.is_active),
       };
 
@@ -111,7 +126,7 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
           setFormData({
             code: '',
             discount_type: 'percentage',
-            discount_value: 0,
+            discount_value: 10,
             min_purchase: 0,
             max_uses: 100,
             expiry_date: '',
@@ -121,10 +136,13 @@ export function CouponForm({ couponId, onSuccess, onCancel }: CouponFormProps) {
         }
         setTimeout(() => onSuccess?.(), 1500);
       } else {
-        setMessage({ type: 'error', text: 'Lỗi khi lưu mã giảm giá' });
+        // Show context error if available, otherwise generic message
+        const errorMsg = contextError || 'Lỗi khi lưu mã giảm giá';
+        setMessage({ type: 'error', text: errorMsg });
       }
     } catch (err) {
-      setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Lỗi không xác định' });
+      const errorMsg = err instanceof Error ? err.message : contextError || 'Lỗi không xác định';
+      setMessage({ type: 'error', text: errorMsg });
     } finally {
       setLoading(false);
     }
