@@ -12,19 +12,21 @@ import { CategorySection } from '../components/admin/CategorySection';
 import { UserSection } from '../components/admin/UserSection';
 import { OrderSection } from '../components/admin/OrderSection';
 import { AuthorSection } from '../components/admin/AuthorSection';
+import { NewsSection } from '../components/admin/NewsSection';
 import {
   BookOpen, Plus, Search, Edit, Trash2, ArrowLeft,
-  LayoutDashboard, Tag, Users, ShoppingBag, ChevronRight, PenLine,
+  LayoutDashboard, Tag, Users, ShoppingBag, ChevronRight, PenLine, Newspaper,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '../components/ui/utils';
 
-type Section = 'books' | 'categories' | 'authors' | 'users' | 'orders';
+type Section = 'books' | 'categories' | 'authors' | 'users' | 'orders' | 'news';
 
 const NAV_ITEMS: { key: Section; label: string; icon: React.ElementType }[] = [
   { key: 'books', label: 'Sách', icon: BookOpen },
   { key: 'categories', label: 'Danh mục', icon: Tag },
   { key: 'authors', label: 'Tác giả', icon: PenLine },
+  { key: 'news', label: 'Tin tức', icon: Newspaper },
   { key: 'users', label: 'Người dùng', icon: Users },
   { key: 'orders', label: 'Đơn hàng', icon: ShoppingBag },
 ];
@@ -45,13 +47,13 @@ export function AdminPage() {
       b.category.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleFormSubmit = async (data: Omit<Book, 'id'>) => {
+  const handleFormSubmit = async (data: Omit<Book, 'id'>, file?: File) => {
     try {
       if (editingBook) {
-        await updateBook(editingBook.id, data);
+        await updateBook(editingBook.id, data, file);
         toast.success(`Đã cập nhật sách "${data.title}"`);
       } else {
-        await addBook(data);
+        await addBook(data, file);
         toast.success(`Đã thêm sách "${data.title}"`);
       }
       setIsFormOpen(false);
@@ -172,6 +174,7 @@ export function AdminPage() {
 
           {section === 'categories' && <CategorySection />}
           {section === 'authors' && <AuthorSection />}
+          {section === 'news' && <NewsSection />}
           {section === 'users' && <UserSection />}
           {section === 'orders' && <OrderSection />}
         </main>

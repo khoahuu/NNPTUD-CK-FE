@@ -12,7 +12,7 @@ interface Author { id: number; name: string; }
 
 interface BookFormProps {
   book?: Book;
-  onSubmit: (data: Omit<Book, 'id'>) => void;
+  onSubmit: (data: Omit<Book, 'id'>, file?: File) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -26,6 +26,8 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
   const [price, setPrice] = useState(book?.price ? String(book.price) : '');
   const [stock, setStock] = useState(book?.stock != null ? String(book.stock) : '0');
   const [imageUrl, setImageUrl] = useState(book?.image_url || book?.image || '');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState(book?.image_url || book?.image || '');
   const [description, setDescription] = useState(book?.description || '');
   const [errors, setErrors] = useState<{ title?: string; price?: string }>({});
 
@@ -34,28 +36,42 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
     api.get<{ data: Author[] }>('/authors').then((r) => setAuthors(r.data));
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onload = (evt) => setImagePreview(evt.target?.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: { title?: string; price?: string } = {};
     if (!title.trim()) errs.title = 'Vui lòng nhập tên sách';
     if (!price || Number(price) <= 0) errs.price = 'Vui lòng nhập giá hợp lệ';
     if (Object.keys(errs).length) { setErrors(errs); return; }
 
-    onSubmit({
-      title: title.trim(),
-      author: authors.find((a) => String(a.id) === authorId)?.name || '',
-      author_id: authorId ? Number(authorId) : undefined,
-      price: Number(price),
-      stock: Number(stock) || 0,
-      image_url: imageUrl,
-      image: imageUrl,
-      description,
-      category_id: categoryId ? Number(categoryId) : undefined,
-      category: categories.find((c) => String(c.id) === categoryId)?.name || '',
-      rating: book?.rating ?? 0,
-      reviews: book?.reviews ?? 0,
-      inStock: Number(stock) > 0,
-    } as any);
+    try {
+      await onSubmit({
+        title: title.trim(),
+        author: authors.find((a) => String(a.id) === authorId)?.name || '',
+        author_id: authorId ? Number(authorId) : undefined,
+        price: Number(price),
+        stock: Number(stock) || 0,
+        image_url: imageUrl,
+        image: imageUrl,
+        description,
+        category_id: categoryId ? Number(categoryId) : undefined,
+        category: categories.find((c) => String(c.id) === categoryId)?.name || '',
+        rating: book?.rating ?? 0,
+        reviews: book?.reviews ?? 0,
+        inStock: Number(stock) > 0,
+      } as any, imageFile || undefined);
+    } catch (err: any) {
+      console.error('Form submission error:', err);
+    }
   };
 
   return (
@@ -99,8 +115,25 @@ export function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
         </div>
 
         <div className="space-y-2 md:col-span-2">
-          <Label>URL hình ảnh</Label>
-          <Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." />
+          <Label>Hình ảnh</Label>
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <div className="mb-2">
+                <label className="block text-sm text-gray-600 mb-1">Chọn từ máy:</label>
+                <Input type="file" accept="image/*" onChange={handleImageChange} className="cursor-pointer" />
+              </div>
+              <div className="text-xs text-gray-500 my-2">hoặc</div>
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">URL hình ảnh:</label>
+                <Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." />
+              </div>
+            </div>
+            {imagePreview && (
+              <div className="flex-shrink-0">
+                <img src={imagePreview} alt="preview" className="w-20 h-28 object-cover rounded" />
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

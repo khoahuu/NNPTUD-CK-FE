@@ -5,10 +5,12 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { OrdersProvider } from './context/OrdersContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { NewsProvider } from './context/NewsContext';
 import { StorePage } from './pages/StorePage';
 import { AdminPage } from './pages/AdminPage';
 import { CartPage } from './pages/CartPage';
 import { BookDetailsPage } from './pages/BookDetailsPage';
+import { NewsDetailsPage } from './pages/NewsDetailsPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -32,12 +34,14 @@ function App() {
         <AuthProvider>
           <NotificationProvider>
             <BooksProvider>
-              <WishlistProvider>
-                <OrdersProvider>
-                  <Toaster position="top-center" richColors />
+              <NewsProvider>
+                <WishlistProvider>
+                  <OrdersProvider>
+                    <Toaster position="top-center" richColors />
                   <Routes>
                     <Route path="/" element={<StorePage />} />
                     <Route path="/book/:id" element={<BookDetailsPage />} />
+                    <Route path="/news/:id" element={<NewsDetailsPage />} />
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
@@ -49,6 +53,7 @@ function App() {
                   </Routes>
                 </OrdersProvider>
               </WishlistProvider>
+            </NewsProvider>
             </BooksProvider>
           </NotificationProvider>
         </AuthProvider>
