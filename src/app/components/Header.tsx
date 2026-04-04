@@ -13,6 +13,7 @@ import {
 } from './ui/dropdown-menu';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { NotificationDropdown } from './Notifications/NotificationDropdown';
 import { toast } from 'sonner';
 
 interface HeaderProps {
@@ -74,6 +75,7 @@ export function Header({ cartItemsCount }: HeaderProps) {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            {isAuthenticated && <NotificationDropdown />}
             {isAuthenticated ? (
               <>
                 <DropdownMenu>
