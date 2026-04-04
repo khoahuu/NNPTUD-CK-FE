@@ -4,6 +4,7 @@ import { BooksProvider } from './context/BooksContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { OrdersProvider } from './context/OrdersContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { NotificationProvider } from './context/NotificationContext';
 import { StorePage } from './pages/StorePage';
 import { AdminPage } from './pages/AdminPage';
 import { CartPage } from './pages/CartPage';
@@ -13,9 +14,10 @@ import { RegisterPage } from './pages/RegisterPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { OrdersPage } from './pages/OrdersPage';
 import { WishlistPage } from './pages/WishlistPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { Toaster } from 'sonner';
 
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+const GOOGLE_CLIENT_ID = ((import.meta as any).env.VITE_GOOGLE_CLIENT_ID as string) || '';
 
 function AdminRoute() {
   const { user, isAuthenticated } = useAuth();
@@ -28,24 +30,27 @@ function App() {
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
       <BrowserRouter>
         <AuthProvider>
-          <BooksProvider>
-            <WishlistProvider>
-            <OrdersProvider>
-            <Toaster position="top-center" richColors />
-            <Routes>
-              <Route path="/" element={<StorePage />} />
-              <Route path="/book/:id" element={<BookDetailsPage />} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/orders" element={<OrdersPage />} />
-              <Route path="/wishlist" element={<WishlistPage />} />
-              <Route path="/admin" element={<AdminRoute />} />
-            </Routes>
-            </OrdersProvider>
-            </WishlistProvider>
-          </BooksProvider>
+          <NotificationProvider>
+            <BooksProvider>
+              <WishlistProvider>
+                <OrdersProvider>
+                  <Toaster position="top-center" richColors />
+                  <Routes>
+                    <Route path="/" element={<StorePage />} />
+                    <Route path="/book/:id" element={<BookDetailsPage />} />
+                    <Route path="/cart" element={<CartPage />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/orders" element={<OrdersPage />} />
+                    <Route path="/wishlist" element={<WishlistPage />} />
+                    <Route path="/notifications" element={<NotificationsPage />} />
+                    <Route path="/admin" element={<AdminRoute />} />
+                  </Routes>
+                </OrdersProvider>
+              </WishlistProvider>
+            </BooksProvider>
+          </NotificationProvider>
         </AuthProvider>
       </BrowserRouter>
     </GoogleOAuthProvider>
