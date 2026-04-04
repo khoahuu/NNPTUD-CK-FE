@@ -12,14 +12,15 @@ import { CategorySection } from '../components/admin/CategorySection';
 import { UserSection } from '../components/admin/UserSection';
 import { OrderSection } from '../components/admin/OrderSection';
 import { AuthorSection } from '../components/admin/AuthorSection';
+import { CouponSection } from '../components/admin/CouponSection';
 import {
   BookOpen, Plus, Search, Edit, Trash2, ArrowLeft,
-  LayoutDashboard, Tag, Users, ShoppingBag, ChevronRight, PenLine,
+  LayoutDashboard, Tag, Users, ShoppingBag, ChevronRight, PenLine, Ticket,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '../components/ui/utils';
 
-type Section = 'books' | 'categories' | 'authors' | 'users' | 'orders';
+type Section = 'books' | 'categories' | 'authors' | 'users' | 'orders' | 'coupons';
 
 const NAV_ITEMS: { key: Section; label: string; icon: React.ElementType }[] = [
   { key: 'books', label: 'Sách', icon: BookOpen },
@@ -27,6 +28,7 @@ const NAV_ITEMS: { key: Section; label: string; icon: React.ElementType }[] = [
   { key: 'authors', label: 'Tác giả', icon: PenLine },
   { key: 'users', label: 'Người dùng', icon: Users },
   { key: 'orders', label: 'Đơn hàng', icon: ShoppingBag },
+  { key: 'coupons', label: 'Mã giảm giá', icon: Ticket },
 ];
 
 export function AdminPage() {
@@ -174,6 +176,7 @@ export function AdminPage() {
           {section === 'authors' && <AuthorSection />}
           {section === 'users' && <UserSection />}
           {section === 'orders' && <OrderSection />}
+          {section === 'coupons' && <CouponSection />}
         </main>
       </div>
 

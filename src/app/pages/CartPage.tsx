@@ -3,11 +3,13 @@ import { Plus, Minus, Trash2, ShoppingBag, Package } from 'lucide-react';
 import { useBooks } from '../context/BooksContext';
 import { useOrders } from '../context/OrdersContext';
 import { useAuth } from '../context/AuthContext';
+import { useCoupon } from '../context/CouponContext';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { Button } from '../components/ui/button';
 import { Separator } from '../components/ui/separator';
 import { Input } from '../components/ui/input';
+import { CouponApply } from '../components/CouponApply';
 import { toast } from 'sonner';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { Card } from '../components/ui/card';
@@ -16,15 +18,17 @@ export function CartPage() {
   const { cartItems, updateCartQuantity, removeFromCart, clearCart, getTotalCartItems, fetchBooks } = useBooks();
   const { placeOrder } = useOrders();
   const { isAuthenticated } = useAuth();
+  const { appliedCoupon } = useCoupon();
   const navigate = useNavigate();
   const [shippingAddress, setShippingAddress] = useState('');
   const [checking, setChecking] = useState(false);
+  const [discountAmount, setDiscountAmount] = useState(0);
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.book.price * item.quantity, 0);
   const shipping = subtotal > 0 ? 30000 : 0;
-  const total = subtotal + shipping;
+  const total = Math.max(0, subtotal + shipping - discountAmount);
 
   const handleCheckout = async () => {
     if (!shippingAddress.trim()) {
@@ -163,12 +167,20 @@ export function CartPage() {
                   <span className="text-gray-600">Phí vận chuyển:</span>
                   <span className="font-medium">{shipping.toLocaleString('vi-VN')}đ</span>
                 </div>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-sm text-green-600 font-medium">
+                    <span>{appliedCoupon?.code ? `Giảm (${appliedCoupon.code}):` : 'Giảm giá:'}</span>
+                    <span>-{discountAmount.toLocaleString('vi-VN')}đ</span>
+                  </div>
+                )}
                 <Separator />
                 <div className="flex justify-between text-lg">
                   <span className="font-bold">Tổng cộng:</span>
                   <span className="font-bold text-blue-600">{total.toLocaleString('vi-VN')}đ</span>
                 </div>
               </div>
+
+              <CouponApply totalPrice={subtotal} onDiscount={setDiscountAmount} />
 
               <div className="space-y-2">
                 <label className="text-sm font-medium">Địa chỉ giao hàng</label>
