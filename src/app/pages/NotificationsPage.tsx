@@ -19,7 +19,7 @@ export function NotificationsPage() {
     refreshNotifications();
   }, []);
 
-  const unreadNotifications = notifications.filter((n: Notification) => !n.isRead);
+  const unreadNotifications = notifications.filter((n: Notification) => !n.is_read);
 
   return (
     <div className="min-h-screen bg-gray-50">

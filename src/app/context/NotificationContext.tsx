@@ -25,12 +25,30 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const previousNotificationsRef = useRef<Notification[]>([]);
 
   const fetchNotifications = async () => {
     try {
       setIsLoading(true);
       const response = await notificationService.getNotifications(50, 0);
-      setNotifications(response.data);
+      const newNotifications = response.data;
+      
+      // Kiểm tra thông báo mới về cập nhật trạng thái đơn hàng
+      const previousIds = new Set(previousNotificationsRef.current.map(n => n.id));
+      const newOrderStatusNotifications = newNotifications.filter(
+        n => !previousIds.has(n.id) && n.type === 'order_status_updated' && !n.is_read
+      );
+      
+      // Hiển thị toast cho thông báo mới
+      newOrderStatusNotifications.forEach(notification => {
+        toast.info(notification.content, {
+          description: notification.title,
+          duration: 5000,
+        });
+      });
+      
+      setNotifications(newNotifications);
+      previousNotificationsRef.current = newNotifications;
     } catch (error) {
       console.error('Failed to fetch notifications:', error);
       toast.error('Không thể tải thông báo');
@@ -56,7 +74,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       await notificationService.markAsRead(notificationId);
       setNotifications((prev) =>
         prev.map((n) =>
-          n.id === notificationId ? { ...n, isRead: true } : n
+          n.id === notificationId ? { ...n, is_read: true } : n
         )
       );
       await fetchUnreadCount();
@@ -71,7 +89,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     try {
       await notificationService.markAllAsRead();
       setNotifications((prev) =>
-        prev.map((n) => ({ ...n, isRead: true }))
+        prev.map((n) => ({ ...n, is_read: true }))
       );
       setUnreadCount(0);
       toast.success('Đã đánh dấu tất cả là đã đọc');
@@ -102,10 +120,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     refreshNotifications();
   }, []);
 
-  // Auto-refresh unread count mỗi 30 giây
+  // Auto-refresh unread count và notifications mỗi 30 giây
   useEffect(() => {
     refreshIntervalRef.current = setInterval(() => {
       fetchUnreadCount();
+      fetchNotifications();
     }, AUTO_REFRESH_INTERVAL);
 
     return () => {

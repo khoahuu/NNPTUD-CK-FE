@@ -26,6 +26,7 @@ export function NotificationItem({
   const getNotificationIcon = () => {
     switch (notification.type) {
       case 'order':
+      case 'order_status_updated':
         return '📦';
       case 'promotion':
         return '🎁';
@@ -41,6 +42,8 @@ export function NotificationItem({
     switch (notification.type) {
       case 'order':
         return 'Đơn hàng';
+      case 'order_status_updated':
+        return 'Cập nhật đơn hàng';
       case 'promotion':
         return 'Khuyến mãi';
       case 'message':
@@ -52,7 +55,7 @@ export function NotificationItem({
     }
   };
 
-  const timeAgo = formatDistanceToNow(new Date(notification.createdAt), {
+  const timeAgo = formatDistanceToNow(new Date(notification.created_at), {
     addSuffix: true,
     locale: vi,
   });
@@ -60,7 +63,7 @@ export function NotificationItem({
   return (
     <div
       className={`p-4 border-b transition-colors ${
-        notification.isRead
+        notification.is_read
           ? 'bg-white hover:bg-gray-50'
           : 'bg-blue-50 hover:bg-blue-100'
       }`}
@@ -91,7 +94,7 @@ export function NotificationItem({
 
         {/* Actions */}
         <div className="flex gap-1 pt-1">
-          {!notification.isRead && (
+          {!notification.is_read && (
             <Button
               variant="ghost"
               size="sm"
@@ -115,7 +118,7 @@ export function NotificationItem({
       </div>
 
       {/* Unread indicator */}
-      {!notification.isRead && (
+      {!notification.is_read && (
         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-blue-600 rounded-r"></div>
       )}
     </div>

@@ -2,13 +2,14 @@ import { api } from '../../lib/api';
 
 export interface Notification {
   id: string;
-  userId: string;
+  user_id: string;
   title: string;
   content: string;
-  type: 'order' | 'system' | 'promotion' | 'message';
-  isRead: boolean;
-  createdAt: string;
-  updatedAt: string;
+  type: string;
+  is_read: boolean;
+  related_object_type: string | null;
+  related_object_id: number | null;
+  created_at: string;
 }
 
 interface NotificationsResponse {
